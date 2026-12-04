@@ -2,8 +2,10 @@
 
 import * as React from "react"
 import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes"
+import { useTranslations } from "next-intl"
+import { Button } from "./ui/button"
 
-function ThemeProvider({
+export function ThemeProvider({
   children,
   ...props
 }: React.ComponentProps<typeof NextThemesProvider>) {
@@ -15,57 +17,54 @@ function ThemeProvider({
       disableTransitionOnChange
       {...props}
     >
-      <ThemeHotkey />
       {children}
     </NextThemesProvider>
   )
 }
 
-function isTypingTarget(target: EventTarget | null) {
-  if (!(target instanceof HTMLElement)) {
-    return false
-  }
+const emptySubscribe = () => () => {}
+
+export function ThemeSwitcher() {
+  const { theme, setTheme } = useTheme()
+  const t = useTranslations("common")
+  const mounted = React.useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  )
+
+  const current = mounted ? (theme ?? "system") : "system"
 
   return (
-    target.isContentEditable ||
-    target.tagName === "INPUT" ||
-    target.tagName === "TEXTAREA" ||
-    target.tagName === "SELECT"
+    <div
+      role="group"
+      aria-label={t("themeLabel")}
+      className="inline-flex items-center gap-1 rounded-md border bg-background p-0.5"
+    >
+      <Button
+        type="button"
+        size="sm"
+        variant={current === "light" ? "secondary" : "ghost"}
+        onClick={() => setTheme("light")}
+      >
+        {t("themeLight")}
+      </Button>
+      <Button
+        type="button"
+        size="sm"
+        variant={current === "dark" ? "secondary" : "ghost"}
+        onClick={() => setTheme("dark")}
+      >
+        {t("themeDark")}
+      </Button>
+      <Button
+        type="button"
+        size="sm"
+        variant={current === "system" ? "secondary" : "ghost"}
+        onClick={() => setTheme("system")}
+      >
+        {t("themeSystem")}
+      </Button>
+    </div>
   )
 }
-
-function ThemeHotkey() {
-  const { resolvedTheme, setTheme } = useTheme()
-
-  React.useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.defaultPrevented || event.repeat) {
-        return
-      }
-
-      if (event.metaKey || event.ctrlKey || event.altKey) {
-        return
-      }
-
-      if (event.key.toLowerCase() !== "d") {
-        return
-      }
-
-      if (isTypingTarget(event.target)) {
-        return
-      }
-
-      setTheme(resolvedTheme === "dark" ? "light" : "dark")
-    }
-
-    window.addEventListener("keydown", onKeyDown)
-
-    return () => {
-      window.removeEventListener("keydown", onKeyDown)
-    }
-  }, [resolvedTheme, setTheme])
-
-  return null
-}
-
-export { ThemeProvider }

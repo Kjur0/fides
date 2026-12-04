@@ -1,19 +1,40 @@
-import { Button } from "@/components/ui/button"
+import Link from "next/link"
+import { getTranslations } from "next-intl/server"
+import { buttonVariants } from "@/components/ui/button"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 
-export default function Page() {
+export default async function HomePage() {
+  const t = await getTranslations("home")
+
   return (
-    <div className="flex min-h-svh p-6">
-      <div className="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
-        <div>
-          <h1 className="font-medium">Project ready!</h1>
-          <p>You may now add components and start building.</p>
-          <p>We&apos;ve already added the button component for you.</p>
-          <Button className="mt-2">Button</Button>
-        </div>
-        <div className="font-mono text-xs text-muted-foreground">
-          (Press <kbd>d</kbd> to toggle dark mode)
-        </div>
-      </div>
-    </div>
+    <main className="flex flex-1 items-center justify-center p-4">
+      <Card className="w-full max-w-md">
+        <CardHeader>
+          <CardTitle>{t("title")}</CardTitle>
+          <CardDescription>{t("description")}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground">{t("signInPrompt")}</p>
+            <Link
+              href="/voting"
+              className={buttonVariants({ className: "w-full" })}
+            >
+              {t("voteBtn")}
+            </Link>
+          </div>
+        </CardContent>
+        <CardFooter>
+          <p className="text-xs text-muted-foreground">{t("footerNote")}</p>
+        </CardFooter>
+      </Card>
+    </main>
   )
 }

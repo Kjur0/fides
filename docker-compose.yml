@@ -1,0 +1,14 @@
+services:
+  cosmosdb:
+    image: mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:vnext-latest
+    container_name: fides-cosmos
+    ports:
+      - "8081:8081"
+      - "1234:1234"
+    environment:
+      PROTOCOL: "http"
+      ENABLE_EXPLORER: "true"
+      EXPLORER_PORT: "1234"
+      DATA_PATH: "/data"
+    volumes:
+      - ./cosmos-data:/data
